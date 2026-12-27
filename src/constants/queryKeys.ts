@@ -1,0 +1,21 @@
+export const QUERY_KEYS = {
+  ADMIN: {
+    DASHBOARD: ['admin', 'dashboard'] as const,
+    METRICS: ['admin', 'metrics'] as const,
+    USERS: (page?: number) => ['admin', 'users', { page: page ?? 1 }] as const,
+    LISTINGS_ALL: (status?: string, q?: string) => ['admin', 'listings', 'all', { status: status ?? 'ALL', q: q ?? '' }] as const,
+    LISTINGS_PENDING: ['admin', 'listings', 'pending'] as const,
+    KYC_PENDING: ['admin', 'kyc', 'pending'] as const,
+    BOOKINGS: (status?: string) => ['admin', 'bookings', { status: status ?? 'ALL' }] as const,
+    PAYOUTS: (status?: string) => ['admin', 'payouts', { status: status ?? 'ALL' }] as const,
+    DISPUTES: (status?: string) => ['admin', 'disputes', { status: status ?? 'ALL' }] as const,
+    CONFIG: ['admin', 'config'] as const,
+    FAQS: ['admin', 'faqs'] as const,
+    TICKETS: (status?: string) => ['admin', 'tickets', { status: status ?? 'ALL' }] as const,
+    FLAGGED_REVIEWS: ['admin', 'reviews', 'flagged'] as const,
+    CLAIMS: ['admin', 'claims'] as const,
+    SOCIETIES: ['admin', 'societies'] as const,
+    CORPORATE: ['admin', 'corporate'] as const,
+    AUDIT_LOGS: (page?: number) => ['admin', 'audit-logs', { page: page ?? 1 }] as const,
+  },
+} as const;
