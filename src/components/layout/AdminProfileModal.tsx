@@ -29,7 +29,6 @@ export function AdminProfileModal({ open, onClose, onLogout }: AdminProfileModal
   const [newPhone, setNewPhone] = useState('+91');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [devOtp, setDevOtp] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -38,7 +37,6 @@ export function AdminProfileModal({ open, onClose, onLogout }: AdminProfileModal
     setNewPhone('+91');
     setOtp('');
     setOtpSent(false);
-    setDevOtp(null);
     setMessage(null);
     setTab('profile');
   }, [open, user]);
@@ -69,8 +67,7 @@ export function AdminProfileModal({ open, onClose, onLogout }: AdminProfileModal
     sendOtp.mutate(
       { phone: trimmed, purpose: 'PHONE_CHANGE' },
       {
-        onSuccess: (res) => {
-          setDevOtp(res.data.devOtp ?? null);
+        onSuccess: () => {
           setOtpSent(true);
           setMessage({ type: 'success', text: `Verification code sent to ${trimmed}.` });
         },
@@ -88,7 +85,6 @@ export function AdminProfileModal({ open, onClose, onLogout }: AdminProfileModal
         onSuccess: () => {
           setOtpSent(false);
           setOtp('');
-          setDevOtp(null);
           setMessage({ type: 'success', text: 'Mobile number updated successfully.' });
         },
         onError: (err) => setMessage({ type: 'error', text: getErrorMessage(err) }),
@@ -228,18 +224,13 @@ export function AdminProfileModal({ open, onClose, onLogout }: AdminProfileModal
         </form>
       ) : (
         <form onSubmit={handleVerifyPhoneChange} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {devOtp ? (
-            <div className="alert-success">
-              Dev OTP: <strong className="mono">{devOtp}</strong>
-            </div>
-          ) : null}
           <label className="field">
             <span className="field-label">Enter 6-digit OTP</span>
             <input
               className="input mono"
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="123456"
+              placeholder="Enter 6-digit OTP"
               maxLength={6}
               required
               autoFocus
@@ -252,7 +243,6 @@ export function AdminProfileModal({ open, onClose, onLogout }: AdminProfileModal
               onClick={() => {
                 setOtpSent(false);
                 setOtp('');
-                setDevOtp(null);
               }}>
               Change number
             </button>

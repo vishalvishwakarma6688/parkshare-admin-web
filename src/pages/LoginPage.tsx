@@ -10,7 +10,6 @@ export function LoginPage() {
   const [phone, setPhone] = useState('+91');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState<'PHONE' | 'OTP'>('PHONE');
-  const [devOtp, setDevOtp] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const sendOtp = useSendOtp();
@@ -20,8 +19,7 @@ export function LoginPage() {
     e.preventDefault();
     setError(null);
     sendOtp.mutate(phone.trim(), {
-      onSuccess: (res) => {
-        setDevOtp(res.data.devOtp ?? null);
+      onSuccess: () => {
         setStep('OTP');
       },
       onError: (err) => setError(getErrorMessage(err)),
@@ -103,19 +101,13 @@ export function LoginPage() {
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {devOtp ? (
-                <div className="alert-success">
-                  Dev OTP: <strong className="mono">{devOtp}</strong>
-                </div>
-              ) : null}
-
               <label className="field">
                 <span className="field-label">One-Time Passcode</span>
                 <input
                   className="input mono"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="123456"
+                  placeholder="Enter 6-digit OTP"
                   maxLength={6}
                   required
                   autoFocus
