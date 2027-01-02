@@ -2,6 +2,12 @@
 
 Web operations dashboard for **ParkShare** built with React 19, Vite, TypeScript, TanStack Query, Zustand, and Axios. Uses a custom **Urban Slate & Forest Spruce** design system (`#F5F4F0` warm stone canvas, `#111514` obsidian pine sidebar, `#14532D` deep spruce accent, `Plus Jakarta Sans` + `IBM Plex Mono`).
 
+## Live Deployments
+
+- **Admin Console:** https://parkshare-admin-web.vercel.app/login
+- **Public Web App:** https://parkshare-application.vercel.app/
+- **Backend API Health:** https://parkshare-backend-emd8.onrender.com/api/v1/health
+
 ## Architecture
 
 Follows the same constants-first, modular pattern as `../mobile`:
@@ -40,7 +46,7 @@ Public signup blocks `ADMIN` and `SUPER_ADMIN` roles. To access the console:
 
 1. In `../backend`, run `npm run db:studio`.
 2. Open the `users` table and set your account's `role` to `SUPER_ADMIN` (or `ADMIN`).
-3. Sign in at `http://localhost:5173/login` with that phone number and the dev OTP (`123456`).
+3. Sign in at `http://localhost:5173/login` (or https://parkshare-admin-web.vercel.app/login) with that phone number and your admin OTP.
 
 ## Scripts
 
