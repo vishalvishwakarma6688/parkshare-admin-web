@@ -8,6 +8,7 @@ export interface AdminUser {
   role: UserRole;
   trustLevel: string;
   status: 'ACTIVE' | 'SUSPENDED' | 'BANNED' | 'DELETED';
+  pointsBalance?: number;
   createdAt: string;
 }
 
@@ -195,4 +196,44 @@ export interface CorporateAccountItem {
   monthlyRate: number;
   createdAt?: string;
   _count?: { members?: number };
+}
+
+export interface CouponItem {
+  id: string;
+  code: string;
+  title: string;
+  description?: string | null;
+  discountType: 'FLAT' | 'PERCENT';
+  discountValue: number;
+  maxDiscount?: number | null;
+  minOrderAmount: number;
+  applicableTo: 'ALL' | 'HOURLY' | 'DAILY' | 'MONTHLY';
+  firstBookingOnly: boolean;
+  usageLimit?: number | null;
+  usedCount: number;
+  perUserLimit: number;
+  validFrom: string;
+  validTo?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface ReferralReport {
+  summary: {
+    total: number;
+    rewarded: number;
+    pending: number;
+    totalRewardedAmount: number;
+  };
+  items: Array<{
+    id: string;
+    referralCode: string;
+    rewardType: string;
+    rewardAmount: number;
+    status: 'PENDING' | 'REWARDED' | 'CANCELLED';
+    createdAt: string;
+    rewardedAt?: string | null;
+    referrer?: AdminUser | null;
+    referred?: AdminUser | null;
+  }>;
 }

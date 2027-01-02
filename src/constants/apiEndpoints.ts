@@ -40,6 +40,10 @@ export const API_ENDPOINTS = {
     REVIEW_MODERATE: (id: string) => `/admin/reviews/${id}/moderate`,
     INSURANCE_CLAIMS: '/admin/insurance-claims',
     INSURANCE_CLAIM_BY_ID: (id: string) => `/admin/insurance-claims/${id}`,
+    COUPONS: '/admin/coupons',
+    COUPON_BY_ID: (id: string) => `/admin/coupons/${id}`,
+    POINTS_ADJUST: '/admin/points/adjust',
+    REFERRALS: '/admin/referrals',
     AUDIT_LOGS: '/admin/audit-logs',
   },
   CONTENT: {

@@ -1,14 +1,20 @@
-import { Download, Search, Users } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { EmptyState, PageHeader, StatusBadge } from '@/components/ui';
-import { useAdminUsers, useUpdateUserStatus } from '@/hooks';
+import { Download, Search, Sparkles, Users } from 'lucide-react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { EmptyState, Modal, PageHeader, StatusBadge } from '@/components/ui';
+import { useAdjustUserPoints, useAdminUsers, useUpdateUserStatus } from '@/hooks';
+import type { AdminUser } from '@/types';
 import { exportToCsv, formatShortDate, getErrorMessage } from '@/utils';
 
 export function UsersPage() {
   const query = useAdminUsers(1);
   const updateStatus = useUpdateUserStatus();
+  const adjustPoints = useAdjustUserPoints();
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  const [pointsTarget, setPointsTarget] = useState<AdminUser | null>(null);
+  const [pointsDelta, setPointsDelta] = useState('100');
+  const [pointsNote, setPointsNote] = useState('Welcome bonus ParkCoins');
 
   const rawItems = query.data?.data ?? [];
   const items = useMemo(() => {
@@ -24,8 +30,17 @@ export function UsersPage() {
   const handleExport = () => {
     exportToCsv(
       'parkshare-users.csv',
-      ['Name', 'Phone', 'Email', 'Role', 'TrustLevel', 'Status', 'Joined'],
-      items.map((u) => [u.name ?? '', u.phone, u.email ?? '', u.role, u.trustLevel, u.status, u.createdAt])
+      ['Name', 'Phone', 'Email', 'Role', 'TrustLevel', 'ParkCoins', 'Status', 'Joined'],
+      items.map((u) => [
+        u.name ?? '',
+        u.phone,
+        u.email ?? '',
+        u.role,
+        u.trustLevel,
+        u.pointsBalance ?? 0,
+        u.status,
+        u.createdAt,
+      ])
     );
   };
 
@@ -37,11 +52,33 @@ export function UsersPage() {
     );
   };
 
+  const handleSavePoints = (e: FormEvent) => {
+    e.preventDefault();
+    if (!pointsTarget) return;
+    const delta = Math.round(Number(pointsDelta));
+    if (!Number.isFinite(delta) || delta === 0) {
+      setError('Enter a non-zero integer points value (positive to credit, negative to deduct).');
+      return;
+    }
+    setError(null);
+    adjustPoints.mutate(
+      { userId: pointsTarget.id, points: delta, description: pointsNote.trim() || 'Admin bonus' },
+      {
+        onSuccess: () => {
+          setPointsTarget(null);
+          setPointsDelta('100');
+          setPointsNote('Welcome bonus ParkCoins');
+        },
+        onError: (err) => setError(getErrorMessage(err)),
+      }
+    );
+  };
+
   return (
     <div>
       <PageHeader
         title="Users & Trust Moderation"
-        description="View registered hosts, seekers, trust tiers, and manage account status."
+        description="View registered hosts, seekers, trust tiers, ParkCoins balances, and manage account status."
         actions={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <div style={{ position: 'relative', minWidth: 210 }}>
@@ -77,6 +114,7 @@ export function UsersPage() {
                   <th>Phone / Email</th>
                   <th>Role</th>
                   <th>Trust Level</th>
+                  <th>ParkCoins</th>
                   <th>Status</th>
                   <th>Joined</th>
                   <th style={{ textAlign: 'right' }}>Moderation</th>
@@ -92,12 +130,24 @@ export function UsersPage() {
                     </td>
                     <td><StatusBadge status={u.role} variant="neutral" /></td>
                     <td><StatusBadge status={u.trustLevel} /></td>
+                    <td className="mono" style={{ fontWeight: 600, color: 'var(--ps-success)' }}>
+                      {u.pointsBalance ?? 0}
+                    </td>
                     <td><StatusBadge status={u.status} /></td>
                     <td style={{ fontSize: 12, color: 'var(--ps-ink-secondary)' }}>{formatShortDate(u.createdAt)}</td>
                     <td style={{ textAlign: 'right' }}>
-                      {u.role !== 'SUPER_ADMIN' && u.status !== 'DELETED' ? (
-                        <div style={{ display: 'inline-flex', gap: 6 }}>
-                          {u.status !== 'ACTIVE' ? (
+                      <div style={{ display: 'inline-flex', gap: 6 }}>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => {
+                            setPointsTarget(u);
+                            setError(null);
+                          }}>
+                          <Sparkles size={13} /> Points
+                        </button>
+                        {u.role !== 'SUPER_ADMIN' && u.status !== 'DELETED' ? (
+                          u.status !== 'ACTIVE' ? (
                             <button
                               type="button"
                               className="btn btn-primary btn-sm"
@@ -119,11 +169,9 @@ export function UsersPage() {
                                 Ban
                               </button>
                             </>
-                          )}
-                        </div>
-                      ) : (
-                        <span style={{ fontSize: 11.5, color: 'var(--ps-ink-muted)' }}>Protected</span>
-                      )}
+                          )
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -132,6 +180,44 @@ export function UsersPage() {
           </div>
         )}
       </div>
+
+      <Modal
+        open={Boolean(pointsTarget)}
+        title={`Adjust ParkCoins for ${pointsTarget?.name || pointsTarget?.phone || ''}`}
+        onClose={() => setPointsTarget(null)}>
+        <form onSubmit={handleSavePoints} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontSize: 12.5, color: 'var(--ps-ink-muted)' }}>
+            Current balance: <strong className="mono">{pointsTarget?.pointsBalance ?? 0}</strong> ParkCoins
+          </div>
+          <label className="field">
+            <span className="field-label">Points Delta (+ to credit, − to deduct)</span>
+            <input
+              type="number"
+              className="input mono"
+              value={pointsDelta}
+              onChange={(e) => setPointsDelta(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">Reason / Description</span>
+            <input
+              className="input"
+              value={pointsNote}
+              onChange={(e) => setPointsNote(e.target.value)}
+              required
+            />
+          </label>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="btn btn-secondary" onClick={() => setPointsTarget(null)}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={adjustPoints.isPending}>
+              {adjustPoints.isPending ? 'Saving...' : 'Update Points'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { ROUTES } from '@/constants';
 import { AuditLogsPage } from '@/pages/AuditLogsPage';
 import { BookingsPage } from '@/pages/BookingsPage';
 import { CorporatePage } from '@/pages/CorporatePage';
+import { CouponsPage } from '@/pages/CouponsPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { DisputesPage } from '@/pages/DisputesPage';
 import { InsuranceClaimsPage } from '@/pages/InsuranceClaimsPage';
@@ -11,6 +12,7 @@ import { KycPage } from '@/pages/KycPage';
 import { ListingsPage } from '@/pages/ListingsPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PayoutsPage } from '@/pages/PayoutsPage';
+import { ReferralsPage } from '@/pages/ReferralsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { SocietiesPage } from '@/pages/SocietiesPage';
 import { SupportPage } from '@/pages/SupportPage';
@@ -42,6 +44,8 @@ export function App() {
           <Route path={ROUTES.PAYOUTS} element={<PayoutsPage />} />
           <Route path={ROUTES.DISPUTES} element={<DisputesPage />} />
           <Route path={ROUTES.CLAIMS} element={<InsuranceClaimsPage />} />
+          <Route path={ROUTES.COUPONS} element={<CouponsPage />} />
+          <Route path={ROUTES.REFERRALS} element={<ReferralsPage />} />
           <Route path={ROUTES.SOCIETIES} element={<SocietiesPage />} />
           <Route path={ROUTES.CORPORATE} element={<CorporatePage />} />
           <Route path={ROUTES.USERS} element={<UsersPage />} />

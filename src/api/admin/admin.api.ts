@@ -7,6 +7,7 @@ import type {
   ApiResponse,
   AuditLogItem,
   CorporateAccountItem,
+  CouponItem,
   DashboardMetrics,
   FaqItem,
   FlaggedReview,
@@ -15,6 +16,7 @@ import type {
   PendingKyc,
   PendingSpot,
   PlatformConfigItem,
+  ReferralReport,
   SocietyItem,
   SupportTicketItem,
 } from '@/types';
@@ -262,6 +264,49 @@ export const adminApi = {
     payload: { userId: string; employeeCode?: string; role: 'MANAGER' | 'EMPLOYEE' }
   ) => {
     const res = await apiClient.post<ApiResponse<unknown>>(API_ENDPOINTS.CORPORATE.MEMBERS(id), payload);
+    return res.data;
+  },
+
+  getCoupons: async () => {
+    const res = await apiClient.get<ApiResponse<CouponItem[]>>(API_ENDPOINTS.ADMIN.COUPONS);
+    return res.data;
+  },
+
+  createCoupon: async (payload: {
+    code: string;
+    title: string;
+    description?: string;
+    discountType: 'FLAT' | 'PERCENT';
+    discountValue: number;
+    maxDiscount?: number | null;
+    minOrderAmount?: number;
+    applicableTo?: 'ALL' | 'HOURLY' | 'DAILY' | 'MONTHLY';
+    firstBookingOnly?: boolean;
+    usageLimit?: number | null;
+    perUserLimit?: number;
+    validTo?: string | null;
+  }) => {
+    const res = await apiClient.post<ApiResponse<CouponItem>>(API_ENDPOINTS.ADMIN.COUPONS, payload);
+    return res.data;
+  },
+
+  updateCoupon: async (id: string, payload: Partial<CouponItem>) => {
+    const res = await apiClient.patch<ApiResponse<CouponItem>>(API_ENDPOINTS.ADMIN.COUPON_BY_ID(id), payload);
+    return res.data;
+  },
+
+  deleteCoupon: async (id: string) => {
+    const res = await apiClient.delete<ApiResponse<{ deleted: boolean }>>(API_ENDPOINTS.ADMIN.COUPON_BY_ID(id));
+    return res.data;
+  },
+
+  adjustUserPoints: async (payload: { userId: string; points: number; description: string }) => {
+    const res = await apiClient.post<ApiResponse<unknown>>(API_ENDPOINTS.ADMIN.POINTS_ADJUST, payload);
+    return res.data;
+  },
+
+  getReferrals: async () => {
+    const res = await apiClient.get<ApiResponse<ReferralReport>>(API_ENDPOINTS.ADMIN.REFERRALS);
     return res.data;
   },
 };

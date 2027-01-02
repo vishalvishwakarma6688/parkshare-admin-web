@@ -14,6 +14,8 @@ export const QUERY_KEYS = {
     TICKETS: (status?: string) => ['admin', 'tickets', { status: status ?? 'ALL' }] as const,
     FLAGGED_REVIEWS: ['admin', 'reviews', 'flagged'] as const,
     CLAIMS: ['admin', 'claims'] as const,
+    COUPONS: ['admin', 'coupons'] as const,
+    REFERRALS: ['admin', 'referrals'] as const,
     SOCIETIES: ['admin', 'societies'] as const,
     CORPORATE: ['admin', 'corporate'] as const,
     AUDIT_LOGS: (page?: number) => ['admin', 'audit-logs', { page: page ?? 1 }] as const,

@@ -304,3 +304,48 @@ export const useAddCorporateMember = () => {
     onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN.CORPORATE }),
   });
 };
+
+export const useAdminCoupons = () =>
+  useQuery({
+    queryKey: QUERY_KEYS.ADMIN.COUPONS,
+    queryFn: () => adminApi.getCoupons(),
+  });
+
+export const useCreateCoupon = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminApi.createCoupon,
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN.COUPONS }),
+  });
+};
+
+export const useUpdateCoupon = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof adminApi.updateCoupon>[1] }) =>
+      adminApi.updateCoupon(id, payload),
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN.COUPONS }),
+  });
+};
+
+export const useDeleteCoupon = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminApi.deleteCoupon(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN.COUPONS }),
+  });
+};
+
+export const useAdjustUserPoints = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminApi.adjustUserPoints,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'users'] }),
+  });
+};
+
+export const useAdminReferrals = () =>
+  useQuery({
+    queryKey: QUERY_KEYS.ADMIN.REFERRALS,
+    queryFn: () => adminApi.getReferrals(),
+  });
